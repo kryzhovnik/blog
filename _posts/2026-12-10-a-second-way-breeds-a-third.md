@@ -69,7 +69,7 @@ It is a "do it this way" hint, and the agent gets it on the first test run after
 
 The guard leaves the admin report alone: it looks only at the card code, where the schedule depends on the day. If an exception is needed inside those files, it goes into `allow`. It stays in its own file, and a copy anywhere else makes the test go red.
 
-Technically a guard is grep inside a test. If a cop is a harpoon, this is a trawl net: crude and cheap, and it takes anything that is text. One guard often covers Ruby, ERB templates, and JavaScript at once.
+Technically a guard is grep inside a test. If a cop is a harpoon, this is a drift net: crude and cheap, and it takes anything that is text. One guard often covers Ruby, ERB templates, and JavaScript at once.
 
 What matters most is that the agent writes the guard itself, right after it converges on one way. Without a guard the old way comes back: from leftovers in the code, from the model's memory, or from a parallel session that never saw the change. Then the same place has to be cleaned up again. A guard gives the drift rule in `AGENTS.md` backing in the code, and that backing grows with the project.
 
@@ -85,4 +85,4 @@ Rules that need the structure of the code cannot be expressed as a regex. Those 
 
 ## The code
 
-I published the approach in a repository, [drift-esp](https://github.com/kryzhovnik/drift-esp). It holds the rule for `AGENTS.md` or `CLAUDE.md`, the `/drift` skill for Claude Code, and a Minitest base class of about a hundred lines. The class is easier to copy into a project than to add as a gem. For RSpec, Vitest, or pytest, an agent will rewrite it itself, and the set of checks in the repository will show that the port behaves the same.
+I published the approach in a repository, [driftnet](https://github.com/kryzhovnik/driftnet). It holds the rule for `AGENTS.md` or `CLAUDE.md`, the `/drift` skill for Claude Code, and a Minitest base class of about a hundred lines. The class is easier to copy into a project than to add as a gem. For RSpec, Vitest, or pytest, an agent will rewrite it itself, and the set of checks in the repository will show that the port behaves the same.
