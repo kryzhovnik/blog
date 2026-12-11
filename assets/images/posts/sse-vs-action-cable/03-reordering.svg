@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="548" viewBox="0 0 880 548">
+<title>Chunk order: Action Cable and SSE in Puma</title>
+<desc>Left, Action Cable: chunks 4 and 5 of one stream arrive from Redis almost together, the subscriber hands them to the thread pool, thread 1 takes chunk 4, thread 2 takes chunk 5 and writes to the socket first, and the browser receives 1 2 3 5 4. Right, SSE in Puma: one event loop thread writes chunks to the socket in Redis order, and the browser receives 1 2 3 4 5. Below, a real excerpt from an Action Cable measurement, one stream: 50 51 52 53 54 56 55 57 58 59.</desc>
+<style>
+  @media (prefers-color-scheme: dark) {
+    [fill="white"] { fill: #191919; }
+    [fill="#1f2937"] { fill: #e6e6e6; }
+    [fill="#6b7280"] { fill: #aaa; }
+    [fill="#dbeafe"] { fill: #253c55; }
+    [fill="#fde68a"] { fill: #806522; }
+    [fill="#e5e7eb"] { fill: #3c424a; }
+    [fill="#2563eb"] { fill: #80baff; }
+    [fill="#b45309"] { fill: #f59e0b; }
+    [fill="#475569"] { fill: #8493a5; }
+    [stroke="#475569"] { stroke: #8493a5; }
+    [stroke="#b45309"] { stroke: #f59e0b; }
+  }
+</style>
+<defs>
+<marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#475569"/></marker>
+</defs>
+<rect width="880" height="548" fill="white"/>
+<text x="40" y="40" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="20" fill="#1f2937" text-anchor="start" font-weight="bold">Chunk order</text>
+<text x="40" y="62" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#6b7280" text-anchor="start" font-weight="normal">Two chunks of one stream arrive from Redis almost together</text>
+<text x="40" y="100" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">Action Cable</text>
+<rect x="40.0" y="114" width="80" height="40" fill="#e5e7eb" stroke="#475569" stroke-width="0.8"/>
+<text x="80" y="138" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Redis</text>
+<line x1="80" y1="154" x2="80" y2="336" stroke="#475569" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="135.0" y="114" width="80" height="40" fill="#fde68a" stroke="#475569" stroke-width="0.8"/>
+<text x="175" y="130" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">subscriber</text>
+<text x="175" y="145" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Action Cable</text>
+<line x1="175" y1="154" x2="175" y2="336" stroke="#475569" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="230.0" y="114" width="80" height="40" fill="#fde68a" stroke="#475569" stroke-width="0.8"/>
+<text x="270" y="130" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">pool,</text>
+<text x="270" y="145" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">thread 1</text>
+<line x1="270" y1="154" x2="270" y2="336" stroke="#475569" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="325.0" y="114" width="80" height="40" fill="#fde68a" stroke="#475569" stroke-width="0.8"/>
+<text x="365" y="130" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">pool,</text>
+<text x="365" y="145" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">thread 2</text>
+<line x1="365" y1="154" x2="365" y2="336" stroke="#475569" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="420.0" y="114" width="80" height="40" fill="#e5e7eb" stroke="#475569" stroke-width="0.8"/>
+<text x="460" y="130" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">socket,</text>
+<text x="460" y="145" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">browser</text>
+<line x1="460" y1="154" x2="460" y2="336" stroke="#475569" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="265" y="218" width="10" height="104" fill="#fde68a" stroke="#475569" stroke-width="0.8"/>
+<rect x="360" y="238" width="10" height="36" fill="#fde68a" stroke="#475569" stroke-width="0.8"/>
+<line x1="80" y1="178" x2="173" y2="178" stroke="#475569" stroke-width="1" marker-end="url(#arrow)"/>
+<text x="127.5" y="174" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">4</text>
+<line x1="80" y1="194" x2="173" y2="194" stroke="#475569" stroke-width="1" marker-end="url(#arrow)"/>
+<text x="127.5" y="190" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">5</text>
+<text x="127.5" y="212" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">almost together</text>
+<line x1="175" y1="218" x2="263" y2="218" stroke="#475569" stroke-width="1" marker-end="url(#arrow)"/>
+<text x="222.5" y="214" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">4</text>
+<line x1="175" y1="238" x2="358" y2="238" stroke="#475569" stroke-width="1" marker-end="url(#arrow)"/>
+<text x="335.5" y="234" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">5</text>
+<line x1="370" y1="272" x2="458" y2="272" stroke="#475569" stroke-width="1" marker-end="url(#arrow)"/>
+<text x="412.5" y="268" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#b45309" text-anchor="middle" font-weight="bold">5</text>
+<line x1="275" y1="320" x2="458" y2="320" stroke="#475569" stroke-width="1" marker-end="url(#arrow)"/>
+<text x="412.5" y="316" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#b45309" text-anchor="middle" font-weight="bold">4</text>
+<path d="M466,272 L474,272 L474,320 L466,320" fill="none" stroke="#b45309" stroke-width="1.2"/>
+<text x="480" y="292" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#b45309" text-anchor="start" font-weight="normal">5 arrived</text>
+<text x="480" y="307" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#b45309" text-anchor="start" font-weight="normal">before 4</text>
+<text x="40" y="365" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Browser received:</text>
+<rect x="170" y="346" width="150" height="28" fill="#fde68a" stroke="#475569" stroke-width="0.8"/>
+<text x="245" y="365" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">1 2 3 <tspan fill="#b45309" font-weight="bold">5 4</tspan></text>
+<text x="40" y="400" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">Messages from Redis go to the Action Cable pool (4 threads by default).</text>
+<text x="40" y="416" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">Which thread writes to the socket first is not defined.</text>
+<line x1="548" y1="90" x2="548" y2="420" stroke="#475569" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="570" y="100" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2937" text-anchor="start" font-weight="bold">SSE in Puma</text>
+<rect x="572.0" y="114" width="76" height="40" fill="#e5e7eb" stroke="#475569" stroke-width="0.8"/>
+<text x="610" y="138" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">Redis</text>
+<line x1="610" y1="154" x2="610" y2="336" stroke="#475569" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="667.0" y="114" width="76" height="40" fill="#dbeafe" stroke="#475569" stroke-width="0.8"/>
+<text x="705" y="130" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">event loop,</text>
+<text x="705" y="145" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">one thread</text>
+<line x1="705" y1="154" x2="705" y2="336" stroke="#475569" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="762.0" y="114" width="76" height="40" fill="#e5e7eb" stroke="#475569" stroke-width="0.8"/>
+<text x="800" y="130" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">socket,</text>
+<text x="800" y="145" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">browser</text>
+<line x1="800" y1="154" x2="800" y2="336" stroke="#475569" stroke-width="1" stroke-dasharray="3 3"/>
+<line x1="610" y1="178" x2="703" y2="178" stroke="#475569" stroke-width="1" marker-end="url(#arrow)"/>
+<text x="657.5" y="174" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">4</text>
+<line x1="610" y1="194" x2="703" y2="194" stroke="#475569" stroke-width="1" marker-end="url(#arrow)"/>
+<text x="657.5" y="190" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">5</text>
+<line x1="705" y1="218" x2="798" y2="218" stroke="#475569" stroke-width="1" marker-end="url(#arrow)"/>
+<text x="752.5" y="214" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">4</text>
+<line x1="705" y1="238" x2="798" y2="238" stroke="#475569" stroke-width="1" marker-end="url(#arrow)"/>
+<text x="752.5" y="234" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="bold">5</text>
+<text x="570" y="365" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">Browser received:</text>
+<rect x="702" y="346" width="138" height="28" fill="#dbeafe" stroke="#475569" stroke-width="0.8"/>
+<text x="771" y="365" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">1 2 3 <tspan fill="#2563eb" font-weight="bold">4 5</tspan></text>
+<text x="570" y="400" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">The socket has one writer,</text>
+<text x="570" y="416" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">order as in Redis.</text>
+<line x1="40" y1="440" x2="840" y2="440" stroke="#475569" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="40" y="470" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="14" fill="#1f2937" text-anchor="start" font-weight="normal">A real excerpt from a measurement, one stream</text>
+<text x="60" y="497" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">…</text>
+<rect x="72" y="478" width="40" height="28" fill="#fde68a" stroke="#475569" stroke-width="0.8"/>
+<text x="92.0" y="497" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">50</text>
+<rect x="112" y="478" width="40" height="28" fill="#fde68a" stroke="#475569" stroke-width="0.8"/>
+<text x="132.0" y="497" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">51</text>
+<rect x="152" y="478" width="40" height="28" fill="#fde68a" stroke="#475569" stroke-width="0.8"/>
+<text x="172.0" y="497" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">52</text>
+<rect x="192" y="478" width="40" height="28" fill="#fde68a" stroke="#475569" stroke-width="0.8"/>
+<text x="212.0" y="497" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">53</text>
+<rect x="232" y="478" width="40" height="28" fill="#fde68a" stroke="#475569" stroke-width="0.8"/>
+<text x="252.0" y="497" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">54</text>
+<rect x="272" y="478" width="40" height="28" fill="#fde68a" stroke="#475569" stroke-width="0.8"/>
+<text x="292.0" y="497" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#b45309" text-anchor="middle" font-weight="bold">56</text>
+<rect x="312" y="478" width="40" height="28" fill="#fde68a" stroke="#475569" stroke-width="0.8"/>
+<text x="332.0" y="497" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#b45309" text-anchor="middle" font-weight="bold">55</text>
+<rect x="352" y="478" width="40" height="28" fill="#fde68a" stroke="#475569" stroke-width="0.8"/>
+<text x="372.0" y="497" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">57</text>
+<rect x="392" y="478" width="40" height="28" fill="#fde68a" stroke="#475569" stroke-width="0.8"/>
+<text x="412.0" y="497" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">58</text>
+<rect x="432" y="478" width="40" height="28" fill="#fde68a" stroke="#475569" stroke-width="0.8"/>
+<text x="452.0" y="497" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="normal">59</text>
+<text x="484" y="497" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#6b7280" text-anchor="middle" font-weight="normal">…</text>
+<path d="M276,512 L276,518 L348,518 L348,512" fill="none" stroke="#b45309" stroke-width="1.2"/>
+<text x="312" y="534" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#b45309" text-anchor="middle" font-weight="normal">reordered</text>
+<text x="508" y="490" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">Action Cable, 100 streams,</text>
+<text x="508" y="506" font-family="ui-sans-serif, -apple-system, Helvetica, Arial, sans-serif" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">order of arrival at the client</text>
+</svg>
