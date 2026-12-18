@@ -33,6 +33,7 @@ Permalinks are `/:year-:month-:day-:title/`, so the file name fixes the URL. Tre
 
 - Commit every generated PNG. On a clean checkout the first build generates the PNG but does not copy it into `_site`, so CI would ship the post without its card.
 - After a change to a post's title, tags, or background, delete its PNG and rebuild; otherwise the card stays stale.
+- `make build` then runs `make og-compress`: `pngquant` turns each new full-color card into a palette PNG (about 1 MB down to 380 KB; the background grain does not compress losslessly). Already compressed cards are skipped. Compressing the background instead does not help: the plugin re-encodes the whole card as full color.
 - Keep `force: false`. With `force: true`, the running dev server copied a truncated PNG into `_site` while the plugin was rewriting it.
 
 ## Other moving parts
