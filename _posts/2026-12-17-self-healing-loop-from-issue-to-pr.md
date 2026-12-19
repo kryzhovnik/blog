@@ -98,24 +98,43 @@ RED → GREEN proves that the fix works on the small example the agent wrote. We
 
 To do that, the verifier extracts the article again from the saved HTML and checks the expectations created before the agent started.
 
-The verifier also checks that the patch touches only parser files and their tests, and runs the existing extraction and HTML-normalization tests. Each incident has a retry limit. If the verifier rejects the patch and retries are left, the system runs the agent again with the reason it failed.
+The verifier also checks that the patch touches only parser files and their tests, and runs every test file a patch may change. Each repair adds a regression test, so the tests from earlier incidents run against every later patch. Each incident has a retry limit. If the verifier rejects the patch and retries are left, the system runs the agent again with the reason it failed.
 
 <figure>
   <img src="/assets/images/posts/self-healing-loop/00c-verifier.svg" alt="The verifier can return a failed patch to the agent for another attempt.">
 </figure>
 
+## Differential testing
+
+All the checks we have built so far (the verifier and regular tests, including regression tests) confirm two things:
+
+1. The patch fixes what is described in the expectations created at the start.
+2. The patch does not break what the regression tests check.
+
+The limitation here is part of the design itself, because anything that is not written in the tests is not tracked.
+
+*Differential testing* addresses this limitation by running a set of real inputs through the old version of the code and the new one, and showing the difference in the results if there is one. In our case, the inputs are the pages saved from past incidents.
+
+How is this different from regression tests?
+
+The first difference is what you compare against. A regression test always compares against the same expected result, the one written down when the test was created. Differential testing compares the new version of the code with the one before it instead, so its reference point moves with every change.
+
+The second difference is how you read the result. If a regression test does not give the expected result, that is a bug in the new code. But a difference in differential testing only means that the fix also changed behavior in other cases we did not think about at first. That change can be for the better or for the worse, so evaluating it is a separate decision.
+
+So differential testing does not reject a patch. It runs after the verifier passes the patch and produces a report that lists the pages where the article changed and what changed in them.
+
 ## Human review
 
-All checks passed. Can we close the loop and deploy the fix automatically?
+The checks passed and the differential testing report is ready. Can we close the loop and deploy the fix automatically?
 
-Technically, yes. But there is a gap between a diagram on paper and a running system. Until the loop runs in practice, you do not know where it works well and where it fails — for example, when the agent makes a fix too broad and breaks other sites, even though every check on this article is green.
+Not yet, for two reasons. First, when the report shows a change on another site, someone has to decide whether that change is right. Second, trust comes from good experience. We can rely on the loop only after we have checked its work ourselves for some time and built evals from those checks.
 
-So human review is a temporary but necessary step. The engineer compares the two versions of the article next to the code diff: a patch that needs work goes back to the agent with a comment; a good one becomes a draft PR.
+So for now an engineer reviews every patch. They compare the two versions of the article next to the code diff and read the differential testing report: a patch that needs work goes back to the agent with a comment; a good one becomes a draft PR.
 
-Those reviews give you the numbers to build trust: how many fixes have to be sent back, and how often bugs appear after release. Once the numbers are clear, you can turn on auto-deploy step by step — starting with the safest types of bugs.
+Those reviews give you the numbers to build trust: how many fixes have to be sent back, and how often bugs appear after release. Once the numbers are clear, you can turn on auto-deploy step by step — starting with patches where differential testing shows no differences.
 
 <figure>
-  <img src="/assets/images/posts/self-healing-loop/01-issue-to-pr.svg" alt="After verification, the reviewer can request changes from the agent or approve the patch for a PR.">
+  <img src="/assets/images/posts/self-healing-loop/01-issue-to-pr.svg" alt="After verification and differential testing, the reviewer can request changes from the agent or approve the patch for a PR.">
   <figcaption>Both the verifier and the engineer can send a patch back. In both cases, the agent gets the reason for rejection.</figcaption>
 </figure>
 
@@ -140,13 +159,15 @@ So project code always runs in a separate container with no network and no token
 - `run_test` — runs tests on the base code or with the patch applied;
 - `preview_extraction` — extracts the article from the saved HTML and returns a paragraph diff and the expectations status.
 
+Differential testing runs in the same kind of container.
+
 <figure>
   <img src="/assets/images/posts/self-healing-loop/02-trust-boundaries.svg" alt="The agent container has network access and an OAuth token. The application runs each test or extraction in a fresh container without network access or credentials.">
 </figure>
 
 ## Self-improving self-healing loop
 
-So far, only the engineer learns from each review. You start to see what to expect from the agent. The agent follows your feedback in the current task, but in the next one it can make the same mistake again — it does not see past reviews.
+So far, only the engineer learns from each review. The agent follows your feedback in the current task, but in the next one it can make the same mistake again — it does not see past reviews.
 
 To carry that experience into future tasks, we can add a periodic retrospective (*retro*). The engineer runs it manually: the agent reads comments from several reviews and proposes what to save in long-term memory — whether in `AGENTS.md`, a skill, or a set of markdown files like an LLM wiki.
 
